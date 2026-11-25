@@ -6,7 +6,7 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/16 11:14:50 by alvicent          #+#    #+#             */
-/*   Updated: 2026/11/18 11:47:53 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/11/20 11:52:31 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,7 +19,9 @@
 # include <stdlib.h>
 # include <string.h>
 # include <unistd.h>
-# include <limits.h> 
+# include <limits.h>
+
+# define QUEUE_CAP 2
 
 typedef enum e_sched
 {
@@ -58,7 +60,7 @@ typedef struct s_dongle
 	pthread_mutex_t		mtx;
 	pthread_cond_t		cond;
 	int					in_use;
-	long				avialable_at;
+	long				available_at;
 	t_heap				queue;
 }	t_dongle;
 
@@ -90,8 +92,16 @@ struct s_sim
 	pthread_t			monitor;
 };
 
-int	print_error(const char *msg);
+int		print_error(const char *msg);
 
-int	parse_args(int argc, char **argv, t_params *p);
+int		parse_args(int argc, char **argv, t_params *p);
+
+int		heap_init(t_heap *heap, int cap);
+void	heap_free(t_heap *heap);
+
+void	destroy_dongles(t_sim *sim, int n);
+void	destroy_coders(t_sim *sim, int n);
+void	destroy_sim_mutexes(t_sim *sim);
+void	cleanup_sim(t_sim *sim);
 
 #endif

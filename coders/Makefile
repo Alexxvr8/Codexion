@@ -11,15 +11,16 @@ CFLAGS		= -Wall -Wextra -Werror -pthread
 
 HEADER		= codexion.h
 
-SRCS		= main.c \
-			  parse.c \
-			  init.c \
-			  time.c \
-			  log.c \
-			  heap.c \
-			  dongle.c \
-			  coder.c \
-			  monitor.c \
+SRCS		= main.c		\
+			  parse.c		\
+			  init.c		\
+			  time.c		\
+			  log.c			\
+			  heap.c		\
+			  heap_utils.c	\
+			  dongle.c		\
+			  coder.c		\
+			  monitor.c		\
 			  cleanup.c
 
 OBJ_DIR		= obj
