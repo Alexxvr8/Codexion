@@ -6,7 +6,7 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/16 11:14:50 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/03 03:37:13 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/03 04:09:57 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,6 +23,8 @@
 
 /* Each dongle can only be requested by its two neighbours. */
 # define QUEUE_CAP 2
+
+/* Sleep step in µs: short enough for precision, long enough for 200 threads. */
 # define SLEEP_STEP_US 500
 
 /*
