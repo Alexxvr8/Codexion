@@ -6,7 +6,7 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/16 11:14:50 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/03 01:41:09 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/03 02:01:50 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,14 +21,35 @@
 # include <unistd.h>
 # include <limits.h>
 
+/* Each dongle can only be requested by its two neighbours. */
 # define QUEUE_CAP 2
 
+/*
+ * Arbitration policy used by the dongles.
+ *
+ * Attributes:
+ *     FIFO: Grant the dongle to the earliest request.
+ *     EDF: Grant it to the coder closest to burning out.
+ */
 typedef enum e_sched
 {
 	FIFO,
 	EDF
 }	t_sched;
 
+/*
+ * Simulation parameters, read-only once parsed (no mutex needed).
+ *
+ * Attributes:
+ *     n_coders: Number of coders, and of dongles.
+ *     n_compiles: Compiles each coder needs before the simulation ends.
+ *     t_burnout: Max ms between two compile starts before burning out.
+ *     t_compile: Duration of a compile in ms.
+ *     t_debug: Duration of debugging in ms.
+ *     t_refactor: Duration of refactoring in ms.
+ *     cooldown: Ms a released dongle stays unavailable.
+ *     sched: Arbitration policy, FIFO or EDF.
+ */
 typedef struct s_params
 {
 	int					n_coders;
@@ -41,6 +62,14 @@ typedef struct s_params
 	t_sched				sched;
 }	t_params;
 
+/*
+ * One request waiting in a dongle queue.
+ *
+ * Attributes:
+ *     key: Priority, lower first (arrival turn in FIFO, deadline in EDF).
+ *     seq: Arrival order, used to break ties between equal keys.
+ *     id: Coder that made the request.
+ */
 typedef struct s_entry
 {
 	long				key;
@@ -48,6 +77,14 @@ typedef struct s_entry
 	int					id;
 }	t_entry;
 
+/*
+ * Fixed-capacity binary min-heap of requests, ordered by key then seq.
+ *
+ * Attributes:
+ *     data: Array of cap entries.
+ *     size: Number of entries currently stored.
+ *     cap: Maximum number of entries.
+ */
 typedef struct s_heap
 {
 	t_entry				*data;
@@ -55,6 +92,16 @@ typedef struct s_heap
 	int					cap;
 }	t_heap;
 
+/*
+ * Shared resource placed between two coders.
+ *
+ * Attributes:
+ *     mtx: Protects every other field of the dongle.
+ *     cond: Lets waiting coders sleep until the dongle may be free.
+ *     in_use: 1 while a coder holds the dongle, 0 otherwise.
+ *     available_at: Ms since start when the cooldown ends.
+ *     queue: Pending requests, served according to the scheduler.
+ */
 typedef struct s_dongle
 {
 	pthread_mutex_t		mtx;
@@ -66,6 +113,19 @@ typedef struct s_dongle
 
 typedef struct s_sim	t_sim;
 
+/*
+ * One coder, run by its own thread.
+ *
+ * Attributes:
+ *     id: Coder number, from 1 to n_coders.
+ *     thread: Thread running the coder routine.
+ *     left: Dongle on its left, borrowed from the simulation.
+ *     right: Dongle on its right; same as left when there is one coder.
+ *     last_compile: Ms since start of the last compile start.
+ *     compiles: Number of compiles done so far.
+ *     data_mtx: Protects last_compile and compiles (read by the monitor).
+ *     sim: Back pointer to the simulation, instead of globals.
+ */
 typedef struct s_coder
 {
 	int					id;
@@ -78,6 +138,21 @@ typedef struct s_coder
 	t_sim				*sim;
 }	t_coder;
 
+/*
+ * Whole simulation state, owned by main and shared through pointers.
+ *
+ * Attributes:
+ *     p: Parsed parameters.
+ *     start: Absolute start time in ms, set right before the threads.
+ *     stop: 1 once the simulation must end, protected by stop_mtx.
+ *     stop_mtx: Protects stop.
+ *     log_mtx: Serializes every line written to stdout.
+ *     seq: Global arrival counter for FIFO keys, protected by seq_mtx.
+ *     seq_mtx: Protects seq.
+ *     coders: Array of n_coders coders, owned here.
+ *     dongles: Array of n_coders dongles, owned here.
+ *     monitor: Thread that detects burnouts and the end condition.
+ */
 struct s_sim
 {
 	t_params			p;
@@ -92,18 +167,23 @@ struct s_sim
 	pthread_t			monitor;
 };
 
-int		print_error(const char *msg);
-
+/* parse.c */
 int		parse_args(int argc, char **argv, t_params *p);
 
+/* init.c */
+int		init_sim(t_sim *sim, t_params *p);
+
+/* log.c */
+int		print_error(const char *msg);
+
+/* heap.c */
 int		heap_init(t_heap *heap, int cap);
 void	heap_free(t_heap *heap);
 
+/* cleanup.c */
 void	destroy_dongles(t_sim *sim, int n);
 void	destroy_coders(t_sim *sim, int n);
 void	destroy_sim_mutexes(t_sim *sim);
 void	cleanup_sim(t_sim *sim);
-
-int		init_sim(t_sim *sim, t_params *p);
 
 #endif

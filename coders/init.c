@@ -6,12 +6,13 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/25 10:39:18 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/03 01:53:06 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/03 02:03:53 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
+/* Creates the stop, log and seq mutexes. Returns 0, or -1 with none left. */
 static int	init_sim_mutexes(t_sim *sim)
 {
 	if (pthread_mutex_init(&sim->stop_mtx, NULL) != 0)
@@ -30,7 +31,8 @@ static int	init_sim_mutexes(t_sim *sim)
 	return (0);
 }
 
-static	int	init_one_dongle(t_dongle *dongle)
+/* Sets up one dongle (mutex, cond, queue). Returns 0, or -1 if undone. */
+static int	init_one_dongle(t_dongle *dongle)
 {
 	if (pthread_mutex_init(&dongle->mtx, NULL) != 0)
 		return (-1);
@@ -50,7 +52,8 @@ static	int	init_one_dongle(t_dongle *dongle)
 	return (0);
 }
 
-static	int	init_dongles(t_sim *sim)
+/* Allocates and sets up every dongle. Returns 0, or -1 with none left. */
+static int	init_dongles(t_sim *sim)
 {
 	int	i;
 	int	n;
@@ -72,7 +75,8 @@ static	int	init_dongles(t_sim *sim)
 	return (print_error("failed to initialize the dongles"));
 }
 
-static	int	init_coders(t_sim *sim)
+/* Allocates the coders and links their dongles. Returns 0, or -1. */
+static int	init_coders(t_sim *sim)
 {
 	int	n;
 	int	i;
@@ -100,6 +104,22 @@ static	int	init_coders(t_sim *sim)
 	return (print_error("failed to initialize the coders"));
 }
 
+/*
+ * Builds the whole simulation before any thread starts.
+ *
+ * All-or-nothing: on failure every step already done is undone in reverse
+ * order, so nothing is left allocated or initialized. Times are relative
+ * to the simulation start, so last_compile and available_at start at 0;
+ * start itself is set right before the threads are launched.
+ *
+ * Args:
+ *     sim: Simulation to fill. Zeroed first, then owned by the caller.
+ *     p: Parsed parameters, copied into sim.
+ *
+ * Returns:
+ *     0 on success, -1 on failure. The failing init_* helper has already
+ *     printed the error, so this function prints nothing.
+ */
 int	init_sim(t_sim *sim, t_params *p)
 {
 	memset(sim, 0, sizeof(*sim));
