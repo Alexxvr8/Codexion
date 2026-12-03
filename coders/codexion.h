@@ -6,7 +6,7 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/16 11:14:50 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/03 02:01:50 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/03 03:16:41 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,6 +23,7 @@
 
 /* Each dongle can only be requested by its two neighbours. */
 # define QUEUE_CAP 2
+# define SLEEP_STEP_US 500
 
 /*
  * Arbitration policy used by the dongles.
@@ -185,5 +186,14 @@ void	destroy_dongles(t_sim *sim, int n);
 void	destroy_coders(t_sim *sim, int n);
 void	destroy_sim_mutexes(t_sim *sim);
 void	cleanup_sim(t_sim *sim);
+
+/* time.c */
+long	now_ms(void);
+long	elapsed_ms(t_sim *sim);
+int		precise_sleep(t_sim *sim, long ms);
+void	ms_to_timespec(long ms, struct timespec *ts);
+
+/* monitor.c */
+int		sim_stopped(t_sim *sim);
 
 #endif
