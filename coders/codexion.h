@@ -6,7 +6,7 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/16 11:14:50 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/03 03:16:41 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/03 03:37:13 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -176,6 +176,8 @@ int		init_sim(t_sim *sim, t_params *p);
 
 /* log.c */
 int		print_error(const char *msg);
+void	log_state(t_coder *coder, const char *msg);
+void	log_burnout(t_sim *sim, int id);
 
 /* heap.c */
 int		heap_init(t_heap *heap, int cap);

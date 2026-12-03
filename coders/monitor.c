@@ -6,12 +6,24 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 03:23:49 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/03 03:28:38 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/03 03:32:45 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
+/*
+ * Reads the stop flag under its mutex.
+ *
+ * The value is copied before unlocking so the function never returns
+ * while still holding stop_mtx.
+ *
+ * Args:
+ *     sim: Simulation whose stop flag is read.
+ *
+ * Returns:
+ *     1 if the simulation must end, 0 otherwise.
+ */
 int	sim_stopped(t_sim *sim)
 {
 	int	stop;
