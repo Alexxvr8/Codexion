@@ -6,7 +6,7 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/25 10:39:18 by alvicent          #+#    #+#             */
-/*   Updated: 2026/11/25 11:20:21 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/03 01:08:51 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,23 +30,42 @@ static int	init_sim_mutexes(t_sim *sim)
 	return (0);
 }
 
+static	int init_one_dongle(t_dongle *dongle)
+{
+	if (pthread_mutex_init(&dongle->mtx, NULL) != 0)
+		return (-1);
+	if (pthread_cond_init(&dongle->cond, NULL) != 0)
+	{
+		pthread_mutex_destroy(&dongle->mtx);
+		return (-1);
+	}
+	if (heap_init(&dongle->queue, QUEUE_CAP) != 0)
+	{
+		pthread_cond_destroy(&dongle->cond);
+		pthread_mutex_destroy(&dongle->mtx);
+		return (-1);
+	}
+	dongle->in_use = 0;
+	dongle->available_at = 0;
+	return (0);
+}
+
 static	int init_dongles(t_sim *sim)
 {
-	int	n;
 	int	i;
 
-	n = sim->p.n_coders;
-	sim->dongles = malloc(n * sizeof(t_dongle));
+	sim->dongles = malloc(sizeof(*sim->dongles) * sim->p.n_coders);
 	if (!sim->dongles)
-		return(print_error("Error in malloc dongles"));
+		return(print_error("failed to allocate the dongles"));
 	i = 0;
-	while (i < n)
+	while (i < sim->p.n_coders)
 	{
-		if (pthread_mutex_init(&sim->dongles[i].mtx, NULL))
-			
-		if (pthread_cond_init(&sim->dongles[i].cond, NULL))
-			return(print_error("Error in init dongle cond"));
-
+		if (init_one_dongle(&sim->dongles[i]) != 0)
+			break ;
 		i++;
 	}
+	if (i == sim->p.n_coders)
+		return (0);
+	destroy_dongles(sim, i);
+	return(print_error("failed to initialize the dongles"));
 }
