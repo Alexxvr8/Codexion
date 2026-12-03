@@ -6,7 +6,7 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/25 10:39:18 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/03 01:43:23 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/03 01:53:06 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -82,7 +82,7 @@ static	int	init_coders(t_sim *sim)
 	if (!sim->coders)
 		return (print_error("failed to allocate the coders"));
 	i = 0;
-	while (i > n)
+	while (i < n)
 	{
 		if (pthread_mutex_init(&sim->coders[i].data_mtx, NULL) != 0)
 			break ;

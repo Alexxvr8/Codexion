@@ -6,7 +6,7 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/18 10:20:39 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/03 01:41:33 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/03 01:49:56 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,10 +25,11 @@ int	main(int argc, char **argv)
 	i = 0;
 	while (i < p.n_coders)
 	{
-		printf("El coder %i tiene izquiero %ld y derecho %ld",
+		printf("El coder %i tiene izquierdo %ld y derecho %ld\n",
 			sim.coders[i].id,
-			sim.coders->left - sim.dongles,
-			sim.coders->right - sim.dongles);
+			sim.coders[i].left - sim.dongles,
+			sim.coders[i].right - sim.dongles);
+		i++;
 	}
 	cleanup_sim(&sim);
 	return (0);
