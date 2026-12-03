@@ -6,7 +6,7 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/16 11:14:50 by alvicent          #+#    #+#             */
-/*   Updated: 2026/11/20 11:52:31 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/03 01:41:09 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -103,5 +103,7 @@ void	destroy_dongles(t_sim *sim, int n);
 void	destroy_coders(t_sim *sim, int n);
 void	destroy_sim_mutexes(t_sim *sim);
 void	cleanup_sim(t_sim *sim);
+
+int		init_sim(t_sim *sim, t_params *p);
 
 #endif

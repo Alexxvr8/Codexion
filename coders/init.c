@@ -6,7 +6,7 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/25 10:39:18 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/03 01:08:51 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/03 01:43:23 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,7 +30,7 @@ static int	init_sim_mutexes(t_sim *sim)
 	return (0);
 }
 
-static	int init_one_dongle(t_dongle *dongle)
+static	int	init_one_dongle(t_dongle *dongle)
 {
 	if (pthread_mutex_init(&dongle->mtx, NULL) != 0)
 		return (-1);
@@ -50,22 +50,72 @@ static	int init_one_dongle(t_dongle *dongle)
 	return (0);
 }
 
-static	int init_dongles(t_sim *sim)
+static	int	init_dongles(t_sim *sim)
 {
 	int	i;
+	int	n;
 
-	sim->dongles = malloc(sizeof(*sim->dongles) * sim->p.n_coders);
+	n = sim->p.n_coders;
+	sim->dongles = malloc(sizeof(*sim->dongles) * n);
 	if (!sim->dongles)
-		return(print_error("failed to allocate the dongles"));
+		return (print_error("failed to allocate the dongles"));
 	i = 0;
-	while (i < sim->p.n_coders)
+	while (i < n)
 	{
 		if (init_one_dongle(&sim->dongles[i]) != 0)
 			break ;
 		i++;
 	}
-	if (i == sim->p.n_coders)
+	if (i == n)
 		return (0);
 	destroy_dongles(sim, i);
-	return(print_error("failed to initialize the dongles"));
+	return (print_error("failed to initialize the dongles"));
+}
+
+static	int	init_coders(t_sim *sim)
+{
+	int	n;
+	int	i;
+
+	n = sim->p.n_coders;
+	sim->coders = malloc(sizeof(*sim->coders) * n);
+	if (!sim->coders)
+		return (print_error("failed to allocate the coders"));
+	i = 0;
+	while (i > n)
+	{
+		if (pthread_mutex_init(&sim->coders[i].data_mtx, NULL) != 0)
+			break ;
+		sim->coders[i].id = i + 1;
+		sim->coders[i].last_compile = 0;
+		sim->coders[i].compiles = 0;
+		sim->coders[i].sim = sim;
+		sim->coders[i].left = &sim->dongles[i];
+		sim->coders[i].right = &sim->dongles[(i + 1) % n];
+		i++;
+	}
+	if (i == n)
+		return (0);
+	destroy_coders(sim, i);
+	return (print_error("failed to initialize the coders"));
+}
+
+int	init_sim(t_sim *sim, t_params *p)
+{
+	memset(sim, 0, sizeof(*sim));
+	sim->p = *p;
+	if (init_sim_mutexes(sim) != 0)
+		return (-1);
+	if (init_dongles(sim) != 0)
+	{
+		destroy_sim_mutexes(sim);
+		return (-1);
+	}
+	if (init_coders(sim) != 0)
+	{
+		destroy_dongles(sim, sim->p.n_coders);
+		destroy_sim_mutexes(sim);
+		return (-1);
+	}
+	return (0);
 }
