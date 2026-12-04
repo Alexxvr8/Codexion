@@ -14,6 +14,7 @@ HEADER		= codexion.h
 SRCS		= main.c		\
 			  parse.c		\
 			  init.c		\
+			  threads.c		\
 			  time.c		\
 			  log.c			\
 			  heap.c		\

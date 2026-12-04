@@ -6,7 +6,7 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/16 11:14:50 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/03 04:09:57 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/04 02:07:03 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,7 +24,7 @@
 /* Each dongle can only be requested by its two neighbours. */
 # define QUEUE_CAP 2
 
-/* Sleep step in µs: short enough for precision, long enough for 200 threads. */
+/* Sleep step in us: short enough for precision, long enough for 200 threads. */
 # define SLEEP_STEP_US 500
 
 /*
@@ -199,5 +199,13 @@ void	ms_to_timespec(long ms, struct timespec *ts);
 
 /* monitor.c */
 int		sim_stopped(t_sim *sim);
+void	set_stop(t_sim *sim);
+
+/* coder.c */
+void	*coder_routine(void *arg);
+
+/* threads.c */
+int		start_threads(t_sim *sim);
+void	join_threads(t_sim *sim);
 
 #endif
