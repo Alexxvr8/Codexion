@@ -6,7 +6,7 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 02:57:42 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/04 03:32:13 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/04 03:34:45 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,7 +59,7 @@ int	take_dongles(t_coder *coder)
 		return (1);
 	if (take_one(coder, second))
 	{
-		release_one(second);
+		release_one(first);
 		return (1);
 	}
 	return (0);
