@@ -6,7 +6,7 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 03:23:49 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/04 02:05:09 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/04 02:33:31 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,6 +39,8 @@ void	set_stop(t_sim *sim)
 	int	i;
 
 	pthread_mutex_lock(&sim->stop_mtx);
+	sim->stop = 1;
+	pthread_mutex_unlock(&sim->stop_mtx);
 	i = 0;
 	while (i < sim->p.n_coders)
 	{
