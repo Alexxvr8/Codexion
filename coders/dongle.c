@@ -6,7 +6,7 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 02:57:42 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/04 03:34:45 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/04 03:36:24 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -67,12 +67,6 @@ int	take_dongles(t_coder *coder)
 
 void	release_dongles(t_coder *coder)
 {
-	pthread_mutex_lock(&coder->left->mtx);
-	coder->left->in_use = 0;
-	pthread_cond_broadcast(&coder->left->cond);
-	pthread_mutex_unlock(&coder->left->mtx);
-	pthread_mutex_lock(&coder->right->mtx);
-	coder->right->in_use = 0;
-	pthread_cond_broadcast(&coder->right->cond);
-	pthread_mutex_unlock(&coder->right->mtx);
+	release_one(coder->left);
+	release_one(coder->right);
 }
