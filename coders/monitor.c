@@ -6,7 +6,7 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 03:23:49 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/04 02:33:31 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/04 02:41:23 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,6 +34,18 @@ int	sim_stopped(t_sim *sim)
 	return (stop);
 }
 
+/*
+ * Raises the stop flag and wakes every thread waiting on a dongle.
+ *
+ * A thread asleep in pthread_cond_wait() never checks the flag by itself,
+ * so every dongle condition is broadcast. Each broadcast is done while
+ * holding the dongle mutex to avoid a lost wakeup between a waiter's check
+ * and its wait. stop_mtx is released first so no two locks are held at once.
+ * Calling it twice is harmless.
+ *
+ * Args:
+ *     sim: Simulation to stop.
+ */
 void	set_stop(t_sim *sim)
 {
 	int	i;

@@ -6,12 +6,22 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/18 10:20:39 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/04 02:28:10 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/04 02:41:46 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
+/*
+ * Entry point: parse, build the simulation, run it and clean up.
+ *
+ * Args:
+ *     argc: Number of arguments, program name included.
+ *     argv: Program name followed by the eight simulation arguments.
+ *
+ * Returns:
+ *     0 on success, 1 on invalid input or setup failure.
+ */
 int	main(int argc, char **argv)
 {
 	t_params	p;

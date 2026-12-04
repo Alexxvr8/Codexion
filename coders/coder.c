@@ -6,18 +6,33 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 01:17:19 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/04 02:26:48 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/04 02:40:40 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
+/* Logs a dongle-free phase and sleeps it. Returns 0, or 1 if stopped. */
 static int	do_phase(t_coder *coder, const char *msg, long ms)
 {
 	log_state(coder, msg);
 	return (precise_sleep(coder->sim, ms));
 }
 
+/*
+ * Runs one compile: records its start, logs it, sleeps, then counts it.
+ *
+ * last_compile is set before logging because burnout is measured from the
+ * start of a compile. compiles only counts compiles that finished, so it is
+ * increased after the sleep. data_mtx is never held while sleeping, so the
+ * monitor can always read both fields.
+ *
+ * Args:
+ *     coder: Coder that compiles.
+ *
+ * Returns:
+ *     0 if the compile finished, 1 if the simulation stopped meanwhile.
+ */
 static int	do_compile(t_coder *coder)
 {
 	pthread_mutex_lock(&coder->data_mtx);
@@ -32,6 +47,18 @@ static int	do_compile(t_coder *coder)
 	return (0);
 }
 
+/*
+ * Thread entry point: compile, debug and refactor until the end.
+ *
+ * A coder never leaves on its own after n_compiles: only the stop flag
+ * ends the loop, so it keeps releasing dongles for its neighbours.
+ *
+ * Args:
+ *     arg: The t_coder this thread runs, passed as void *.
+ *
+ * Returns:
+ *     NULL, always.
+ */
 void	*coder_routine(void *arg)
 {
 	t_coder	*coder;

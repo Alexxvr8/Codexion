@@ -6,12 +6,13 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 02:06:38 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/04 02:26:08 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/04 02:41:03 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
+/* Waits for the first n coder threads to finish. */
 static void	join_coders(t_sim *sim, int n)
 {
 	int	i;
@@ -24,6 +25,18 @@ static void	join_coders(t_sim *sim, int n)
 	}
 }
 
+/*
+ * Sets the simulation start time and launches one thread per coder.
+ *
+ * If a creation fails, the threads already running are stopped and joined
+ * before returning, so the caller can safely clean up.
+ *
+ * Args:
+ *     sim: Fully initialized simulation.
+ *
+ * Returns:
+ *     0 if every thread started, -1 otherwise (error already printed).
+ */
 int	start_threads(t_sim *sim)
 {
 	int	i;
@@ -48,6 +61,12 @@ int	start_threads(t_sim *sim)
 	return (print_error("failed to create the coder threads"));
 }
 
+/*
+ * Waits for every thread of the simulation to finish.
+ *
+ * Args:
+ *     sim: Simulation whose threads were all started.
+ */
 void	join_threads(t_sim *sim)
 {
 	join_coders(sim, sim->p.n_coders);
