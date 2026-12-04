@@ -6,7 +6,7 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 01:17:19 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/04 03:26:33 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/04 03:38:38 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,12 +20,14 @@ static int	do_phase(t_coder *coder, const char *msg, long ms)
 }
 
 /*
- * Runs one compile: records its start, logs it, sleeps, then counts it.
+ * Runs one compile: takes both dongles, records its start, logs it,
+ * sleeps, releases the dongles and counts it.
  *
- * last_compile is set before logging because burnout is measured from the
- * start of a compile. compiles only counts compiles that finished, so it is
- * increased after the sleep. data_mtx is never held while sleeping, so the
- * monitor can always read both fields.
+ * last_compile is set once both dongles are held, since that is when the
+ * compile really starts; waiting time therefore counts towards burnout.
+ * The dongles are released on every path, so a coder never leaves while
+ * holding one. compiles only counts finished compiles. data_mtx is never
+ * held while sleeping, so the monitor can always read both fields.
  *
  * Args:
  *     coder: Coder that compiles.

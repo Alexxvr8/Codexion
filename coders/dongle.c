@@ -6,12 +6,13 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 02:57:42 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/04 03:36:24 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/04 03:39:19 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
+/* Returns 1 if the dongle can be taken now (mutex held), 0 otherwise. */
 static int	can_take(t_dongle *dongle)
 {
 	if (dongle->in_use == 0)
@@ -19,6 +20,7 @@ static int	can_take(t_dongle *dongle)
 	return (0);
 }
 
+/* Waits until the dongle is free and takes it. Returns 0, or 1 if stopped. */
 static int	take_one(t_coder *coder, t_dongle *dongle)
 {
 	pthread_mutex_lock(&dongle->mtx);
@@ -35,6 +37,7 @@ static int	take_one(t_coder *coder, t_dongle *dongle)
 	return (0);
 }
 
+/* Marks the dongle free and wakes every coder waiting for it. */
 static void	release_one(t_dongle *dongle)
 {
 	pthread_mutex_lock(&dongle->mtx);
@@ -43,6 +46,22 @@ static void	release_one(t_dongle *dongle)
 	pthread_mutex_unlock(&dongle->mtx);
 }
 
+/*
+ * Takes both dongles of a coder, always the lower-address one first.
+ *
+ * Every coder follows the same global order, which breaks the circular
+ * wait condition of Coffman, so no deadlock is possible. With a single
+ * coder both pointers are the same dongle: the second take sleeps until
+ * the simulation stops, so the coder never compiles, as required. If the
+ * second take is cut by a stop, the first dongle is released before
+ * returning, so the coder never leaves holding a dongle.
+ *
+ * Args:
+ *     coder: Coder that wants to compile.
+ *
+ * Returns:
+ *     0 with both dongles held, 1 if the simulation stopped (none held).
+ */
 int	take_dongles(t_coder *coder)
 {
 	t_dongle	*first;
@@ -65,6 +84,14 @@ int	take_dongles(t_coder *coder)
 	return (0);
 }
 
+/*
+ * Releases both dongles of a coder and wakes their waiters.
+ *
+ * Release order does not matter for deadlocks: only the take order does.
+ *
+ * Args:
+ *     coder: Coder holding both of its dongles.
+ */
 void	release_dongles(t_coder *coder)
 {
 	release_one(coder->left);
