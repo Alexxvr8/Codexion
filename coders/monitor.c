@@ -6,7 +6,7 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 03:23:49 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/04 04:15:23 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/04 04:19:24 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,6 +29,7 @@ static int	check_burnout(t_sim *sim)
 			set_stop(sim);
 			return (1);
 		}
+		i++;
 	}
 	return (0);
 }
@@ -46,6 +47,7 @@ static int	all_compiled(t_sim *sim)
 		pthread_mutex_unlock(&sim->coders[i].data_mtx);
 		if (compiles < sim->p.n_compiles)
 			return (0);
+		i++;
 	}
 	return (1);
 }

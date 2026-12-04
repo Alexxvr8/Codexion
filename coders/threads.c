@@ -6,7 +6,7 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 02:06:38 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/04 04:14:06 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/04 04:20:39 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -65,7 +65,7 @@ int	start_threads(t_sim *sim)
 	sim->start = now_ms();
 	if (start_coders(sim))
 		return (-1);
-	if (pthread_create(&sim->monitor, NULL, monitor_routine, &sim) != 0)
+	if (pthread_create(&sim->monitor, NULL, monitor_routine, sim) != 0)
 	{
 		set_stop(sim);
 		join_coders(sim, sim->p.n_coders);
