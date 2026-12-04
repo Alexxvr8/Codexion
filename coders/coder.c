@@ -6,7 +6,7 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 01:17:19 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/04 02:40:40 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/04 03:26:33 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,12 +35,18 @@ static int	do_phase(t_coder *coder, const char *msg, long ms)
  */
 static int	do_compile(t_coder *coder)
 {
+	if (take_dongles(coder))
+		return (1);
 	pthread_mutex_lock(&coder->data_mtx);
 	coder->last_compile = elapsed_ms(coder->sim);
 	pthread_mutex_unlock(&coder->data_mtx);
 	log_state(coder, "is compiling");
 	if (precise_sleep(coder->sim, coder->sim->p.t_compile) == 1)
+	{
+		release_dongles(coder);
 		return (1);
+	}
+	release_dongles(coder);
 	pthread_mutex_lock(&coder->data_mtx);
 	coder->compiles += 1;
 	pthread_mutex_unlock(&coder->data_mtx);

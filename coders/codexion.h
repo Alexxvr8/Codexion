@@ -6,7 +6,7 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/16 11:14:50 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/04 02:07:03 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/04 02:57:34 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -207,5 +207,9 @@ void	*coder_routine(void *arg);
 /* threads.c */
 int		start_threads(t_sim *sim);
 void	join_threads(t_sim *sim);
+
+/* dongle.c */
+int		take_dongles(t_coder *coder);
+void	release_dongles(t_coder *coder);
 
 #endif
