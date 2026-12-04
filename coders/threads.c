@@ -6,7 +6,7 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 02:06:38 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/04 02:41:03 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/04 04:14:06 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,23 +25,10 @@ static void	join_coders(t_sim *sim, int n)
 	}
 }
 
-/*
- * Sets the simulation start time and launches one thread per coder.
- *
- * If a creation fails, the threads already running are stopped and joined
- * before returning, so the caller can safely clean up.
- *
- * Args:
- *     sim: Fully initialized simulation.
- *
- * Returns:
- *     0 if every thread started, -1 otherwise (error already printed).
- */
-int	start_threads(t_sim *sim)
+static int	start_coders(t_sim *sim)
 {
 	int	i;
 
-	sim->start = now_ms();
 	i = 0;
 	while (i < sim->p.n_coders)
 	{
@@ -62,6 +49,32 @@ int	start_threads(t_sim *sim)
 }
 
 /*
+ * Sets the simulation start time and launches one thread per coder.
+ *
+ * If a creation fails, the threads already running are stopped and joined
+ * before returning, so the caller can safely clean up.
+ *
+ * Args:
+ *     sim: Fully initialized simulation.
+ *
+ * Returns:
+ *     0 if every thread started, -1 otherwise (error already printed).
+ */
+int	start_threads(t_sim *sim)
+{
+	sim->start = now_ms();
+	if (start_coders(sim))
+		return (-1);
+	if (pthread_create(&sim->monitor, NULL, monitor_routine, &sim) != 0)
+	{
+		set_stop(sim);
+		join_coders(sim, sim->p.n_coders);
+		return (print_error("failed to create the monitor thread"));
+	}
+	return (0);
+}
+
+/*
  * Waits for every thread of the simulation to finish.
  *
  * Args:
@@ -70,4 +83,5 @@ int	start_threads(t_sim *sim)
 void	join_threads(t_sim *sim)
 {
 	join_coders(sim, sim->p.n_coders);
+	pthread_join(sim->monitor, NULL);
 }

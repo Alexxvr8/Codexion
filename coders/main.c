@@ -6,7 +6,7 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/18 10:20:39 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/04 02:41:46 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/04 04:16:04 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,8 +36,6 @@ int	main(int argc, char **argv)
 		cleanup_sim(&sim);
 		return (1);
 	}
-	precise_sleep(&sim, 1000);
-	set_stop(&sim);
 	join_threads(&sim);
 	cleanup_sim(&sim);
 	return (0);

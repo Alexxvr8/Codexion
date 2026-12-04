@@ -6,7 +6,7 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/16 11:14:50 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/04 02:57:34 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/04 03:48:34 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,6 +26,8 @@
 
 /* Sleep step in us: short enough for precision, long enough for 200 threads. */
 # define SLEEP_STEP_US 500
+
+# define MONITOR_STEP_US 1000
 
 /*
  * Arbitration policy used by the dongles.
@@ -200,6 +202,7 @@ void	ms_to_timespec(long ms, struct timespec *ts);
 /* monitor.c */
 int		sim_stopped(t_sim *sim);
 void	set_stop(t_sim *sim);
+void	*monitor_routine(void *arg);
 
 /* coder.c */
 void	*coder_routine(void *arg);

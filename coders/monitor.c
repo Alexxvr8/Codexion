@@ -6,11 +6,49 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 03:23:49 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/04 02:41:23 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/04 04:15:23 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
+
+static int	check_burnout(t_sim *sim)
+{
+	int		i;
+	long	last_compile;
+
+	i = 0;
+	while (i < sim->p.n_coders)
+	{
+		pthread_mutex_lock(&sim->coders[i].data_mtx);
+		last_compile = sim->coders[i].last_compile;
+		pthread_mutex_unlock(&sim->coders[i].data_mtx);
+		if (elapsed_ms(sim) - last_compile > sim->p.t_burnout)
+		{
+			log_burnout(sim, sim->coders[i].id);
+			set_stop(sim);
+			return (1);
+		}
+	}
+	return (0);
+}
+
+static int	all_compiled(t_sim *sim)
+{
+	int	i;
+	int	compiles;
+
+	i = 0;
+	while (i < sim->p.n_coders)
+	{
+		pthread_mutex_lock(&sim->coders[i].data_mtx);
+		compiles = sim->coders[i].compiles;
+		pthread_mutex_unlock(&sim->coders[i].data_mtx);
+		if (compiles < sim->p.n_compiles)
+			return (0);
+	}
+	return (1);
+}
 
 /*
  * Reads the stop flag under its mutex.
@@ -61,4 +99,23 @@ void	set_stop(t_sim *sim)
 		pthread_mutex_unlock(&sim->dongles[i].mtx);
 		i++;
 	}
+}
+
+void	*monitor_routine(void *arg)
+{
+	t_sim	*sim;
+
+	sim = (t_sim *)arg;
+	while (1)
+	{
+		if (check_burnout(sim))
+			break ;
+		if (all_compiled(sim))
+		{
+			set_stop(sim);
+			break ;
+		}
+		usleep(MONITOR_STEP_US);
+	}
+	return (NULL);
 }
