@@ -6,12 +6,13 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 03:23:49 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/04 04:19:24 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/04 04:24:49 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
+/* Logs and stops on the first coder past t_burnout. Returns 1 if any. */
 static int	check_burnout(t_sim *sim)
 {
 	int		i;
@@ -34,6 +35,7 @@ static int	check_burnout(t_sim *sim)
 	return (0);
 }
 
+/* Returns 1 if every coder finished n_compiles compiles, 0 otherwise. */
 static int	all_compiled(t_sim *sim)
 {
 	int	i;
@@ -103,6 +105,19 @@ void	set_stop(t_sim *sim)
 	}
 }
 
+/*
+ * Monitor thread: checks burnouts and the end condition about every 1 ms.
+ *
+ * Burnouts are checked first because they take priority over a normal end.
+ * Polling every MONITOR_STEP_US keeps the burnout log well within the
+ * 10 ms allowed by the subject.
+ *
+ * Args:
+ *     arg: The t_sim to watch, passed as void *.
+ *
+ * Returns:
+ *     NULL, always.
+ */
 void	*monitor_routine(void *arg)
 {
 	t_sim	*sim;

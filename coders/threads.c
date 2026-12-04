@@ -6,7 +6,7 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 02:06:38 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/04 04:20:39 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/04 04:25:24 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,6 +25,7 @@ static void	join_coders(t_sim *sim, int n)
 	}
 }
 
+/* Launches every coder thread; on failure stops and joins them. 0 or -1. */
 static int	start_coders(t_sim *sim)
 {
 	int	i;
@@ -49,10 +50,10 @@ static int	start_coders(t_sim *sim)
 }
 
 /*
- * Sets the simulation start time and launches one thread per coder.
+ * Sets the simulation start time and launches the coders and the monitor.
  *
- * If a creation fails, the threads already running are stopped and joined
- * before returning, so the caller can safely clean up.
+ * If any creation fails, the threads already running are stopped and
+ * joined before returning, so the caller can safely clean up.
  *
  * Args:
  *     sim: Fully initialized simulation.
@@ -75,7 +76,7 @@ int	start_threads(t_sim *sim)
 }
 
 /*
- * Waits for every thread of the simulation to finish.
+ * Waits for every coder thread, then for the monitor.
  *
  * Args:
  *     sim: Simulation whose threads were all started.

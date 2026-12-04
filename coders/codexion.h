@@ -6,7 +6,7 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/16 11:14:50 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/04 03:48:34 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/04 04:27:36 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,9 +24,10 @@
 /* Each dongle can only be requested by its two neighbours. */
 # define QUEUE_CAP 2
 
-/* Sleep step in us: short enough for precision, long enough for 200 threads. */
+/* Sleep step in us: precise timing, yet light on CPU with many threads. */
 # define SLEEP_STEP_US 500
 
+/* Monitor poll period in us: far below the 10 ms burnout log tolerance. */
 # define MONITOR_STEP_US 1000
 
 /*
