@@ -6,16 +6,16 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 02:57:42 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/04 03:39:19 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/05 01:46:10 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
 /* Returns 1 if the dongle can be taken now (mutex held), 0 otherwise. */
-static int	can_take(t_dongle *dongle)
+static int	can_take(t_coder *coder, t_dongle *dongle)
 {
-	if (dongle->in_use == 0)
+	if (dongle->in_use == 0 && elapsed_ms(coder->sim) >= dongle->available_at)
 		return (1);
 	return (0);
 }
@@ -23,9 +23,19 @@ static int	can_take(t_dongle *dongle)
 /* Waits until the dongle is free and takes it. Returns 0, or 1 if stopped. */
 static int	take_one(t_coder *coder, t_dongle *dongle)
 {
+	struct timespec	ts;
+	
 	pthread_mutex_lock(&dongle->mtx);
-	while (!can_take(dongle) && !sim_stopped(coder->sim))
-		pthread_cond_wait(&dongle->cond, &dongle->mtx);
+	while (!can_take(coder, dongle) && !sim_stopped(coder->sim))
+	{
+		if (dongle->in_use)
+			pthread_cond_wait(&dongle->cond, &dongle->mtx);
+		else
+		{
+			ms_to_timespec(coder->sim->start + dongle->available_at, &ts);
+			pthread_cond_timedwait(&dongle->cond, &dongle->mtx, &ts);
+		}
+	}
 	if (sim_stopped(coder->sim))
 	{
 		pthread_mutex_unlock(&dongle->mtx);
@@ -38,10 +48,11 @@ static int	take_one(t_coder *coder, t_dongle *dongle)
 }
 
 /* Marks the dongle free and wakes every coder waiting for it. */
-static void	release_one(t_dongle *dongle)
+static void	release_one(t_coder *coder, t_dongle *dongle)
 {
 	pthread_mutex_lock(&dongle->mtx);
 	dongle->in_use = 0;
+	dongle->available_at = elapsed_ms(coder->sim) + coder->sim->p.cooldown;
 	pthread_cond_broadcast(&dongle->cond);
 	pthread_mutex_unlock(&dongle->mtx);
 }
@@ -78,7 +89,7 @@ int	take_dongles(t_coder *coder)
 		return (1);
 	if (take_one(coder, second))
 	{
-		release_one(first);
+		release_one(coder, first);
 		return (1);
 	}
 	return (0);
@@ -94,6 +105,6 @@ int	take_dongles(t_coder *coder)
  */
 void	release_dongles(t_coder *coder)
 {
-	release_one(coder->left);
-	release_one(coder->right);
+	release_one(coder, coder->left);
+	release_one(coder, coder->right);
 }
