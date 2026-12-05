@@ -6,7 +6,7 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 02:57:42 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/05 01:53:28 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/05 03:20:04 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,11 @@
 /* Returns 1 if the dongle is free and out of cooldown (mutex held), else 0. */
 static int	can_take(t_coder *coder, t_dongle *dongle)
 {
+	t_entry	*first;
+
+	first = heap_peek(&dongle->queue);
+	if (first == NULL || first->id != coder->id)
+		return (0);
 	if (dongle->in_use == 0 && elapsed_ms(coder->sim) >= dongle->available_at)
 		return (1);
 	return (0);
@@ -43,9 +48,10 @@ static int	take_one(t_coder *coder, t_dongle *dongle)
 	struct timespec	ts;
 
 	pthread_mutex_lock(&dongle->mtx);
+	heap_push(&dongle->queue, make_request(coder));
 	while (!can_take(coder, dongle) && !sim_stopped(coder->sim))
 	{
-		if (dongle->in_use)
+		if (dongle->in_use || elapsed_ms(coder->sim) >= dongle->available_at)
 			pthread_cond_wait(&dongle->cond, &dongle->mtx);
 		else
 		{
@@ -55,9 +61,11 @@ static int	take_one(t_coder *coder, t_dongle *dongle)
 	}
 	if (sim_stopped(coder->sim))
 	{
+		heap_remove(&dongle->queue, coder->id);
 		pthread_mutex_unlock(&dongle->mtx);
 		return (1);
 	}
+	heap_pop(&dongle->queue, NULL);
 	dongle->in_use = 1;
 	pthread_mutex_unlock(&dongle->mtx);
 	log_state(coder, "has taken a dongle");

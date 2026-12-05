@@ -20,6 +20,7 @@ SRCS		= main.c		\
 			  heap.c		\
 			  heap_utils.c	\
 			  dongle.c		\
+			  scheduler.c	\
 			  coder.c		\
 			  monitor.c		\
 			  cleanup.c

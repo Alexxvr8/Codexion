@@ -6,7 +6,7 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/16 11:14:50 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/04 04:27:36 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/05 03:00:13 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -187,6 +187,16 @@ void	log_burnout(t_sim *sim, int id);
 /* heap.c */
 int		heap_init(t_heap *heap, int cap);
 void	heap_free(t_heap *heap);
+int		heap_push(t_heap *heap, t_entry entry);
+int		heap_pop(t_heap *heap, t_entry *out);
+int		heap_remove(t_heap *heap, int id);
+
+/* heap_utils.c */
+int		entry_before(t_entry a, t_entry b);
+void	entry_swap(t_entry *a, t_entry *b);
+void	sift_up(t_heap *heap, int i);
+void	sift_down(t_heap *heap, int i);
+t_entry	*heap_peek(t_heap *heap);
 
 /* cleanup.c */
 void	destroy_dongles(t_sim *sim, int n);
@@ -215,5 +225,8 @@ void	join_threads(t_sim *sim);
 /* dongle.c */
 int		take_dongles(t_coder *coder);
 void	release_dongles(t_coder *coder);
+
+/* scheduler.c */
+t_entry	make_request(t_coder *coder);
 
 #endif
