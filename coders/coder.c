@@ -6,7 +6,7 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 01:17:19 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/05 04:32:59 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/05 04:42:04 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -58,8 +58,10 @@ static int	do_compile(t_coder *coder)
 /*
  * Thread entry point: compile, debug and refactor until the end.
  *
- * A coder never leaves on its own after n_compiles: only the stop flag
- * ends the loop, so it keeps releasing dongles for its neighbours.
+ * Even coders start t_compile / 2 later: all deadlines are equal at the
+ * start, so letting odd coders queue first makes them compile together in
+ * the first round and avoids a startup convoy. A coder never leaves on its
+ * own after n_compiles; only the stop flag ends the loop.
  *
  * Args:
  *     arg: The t_coder this thread runs, passed as void *.

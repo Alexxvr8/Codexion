@@ -6,12 +6,13 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/05 04:06:04 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/05 04:27:50 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/05 04:41:37 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
+/* Pushes one shared request into both dongle queues. */
 static void	join_queues(t_coder *coder, t_dongle *a, t_dongle *b)
 {
 	t_entry	request;
@@ -25,6 +26,7 @@ static void	join_queues(t_coder *coder, t_dongle *a, t_dongle *b)
 	pthread_mutex_unlock(&b->mtx);
 }
 
+/* Withdraws the request from both queues and unlocks them. Returns 1. */
 static int	leave_queues(t_coder *coder, t_dongle *a, t_dongle *b)
 {
 	heap_remove(&a->queue, coder->id);
@@ -34,6 +36,7 @@ static int	leave_queues(t_coder *coder, t_dongle *a, t_dongle *b)
 	return (1);
 }
 
+/* Takes both dongles at once, unlocks them and logs. Returns 0. */
 static int	grab_both(t_coder *coder, t_dongle *a, t_dongle *b)
 {
 	heap_pop(&a->queue, NULL);
@@ -47,6 +50,7 @@ static int	grab_both(t_coder *coder, t_dongle *a, t_dongle *b)
 	return (0);
 }
 
+/* Waits until both dongles can be taken. Returns 0 if taken, 1 if stopped. */
 static int	wait_both(t_coder *coder, t_dongle *a, t_dongle *b)
 {
 	while (1)
@@ -72,6 +76,24 @@ static int	wait_both(t_coder *coder, t_dongle *a, t_dongle *b)
 	}
 }
 
+/*
+ * Takes both dongles of a coder at once, or none.
+ *
+ * A coder never holds one dongle while waiting for the other, which
+ * breaks the hold-and-wait condition of Coffman: no deadlock and no
+ * waiting chains. The two mutexes are always locked lower address first
+ * and only briefly, so locking them cannot deadlock either. The same
+ * request is queued on both dongles, so the most urgent waiting coder
+ * heads both of its queues and the scheduler is honoured. While blocked,
+ * the coder waits on the dongle that fails, keeping its mutex locked from
+ * the check to the wait so no wake-up is lost, then relocks both in order.
+ *
+ * Args:
+ *     coder: Coder that wants to compile.
+ *
+ * Returns:
+ *     0 with both dongles held, 1 if the simulation stopped (none held).
+ */
 int	take_dongles(t_coder *coder)
 {
 	t_dongle	*first;

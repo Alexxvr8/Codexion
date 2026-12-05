@@ -6,13 +6,25 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 02:57:42 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/05 04:24:10 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/05 04:41:06 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
-/* Returns 1 if the dongle is free and out of cooldown (mutex held), else 0. */
+/*
+ * Tells whether a coder may take a dongle right now (mutex held).
+ *
+ * The coder must head the dongle queue, the dongle must be free and its
+ * cooldown must be over.
+ *
+ * Args:
+ *     coder: Coder asking.
+ *     dongle: Dongle checked, with its mutex held by the caller.
+ *
+ * Returns:
+ *     1 if it can be taken, 0 otherwise.
+ */
 int	can_take(t_coder *coder, t_dongle *dongle)
 {
 	t_entry	*first;
@@ -25,6 +37,19 @@ int	can_take(t_coder *coder, t_dongle *dongle)
 	return (0);
 }
 
+/*
+ * Sleeps until something may have changed on a dongle (mutex held).
+ *
+ * Only the cooldown ends by itself, so it is the only case using a timed
+ * wait, up to the absolute instant start + available_at; gettimeofday()
+ * and pthread_cond_timedwait() both use the realtime clock. In every other
+ * case (in use, or not this coder's turn) a release broadcast or the stop
+ * broadcast will wake the coder, so a plain wait avoids busy waiting.
+ *
+ * Args:
+ *     coder: Coder waiting.
+ *     dongle: Dongle waited on, with its mutex held by the caller.
+ */
 void	wait_dongle(t_coder *coder, t_dongle *dongle)
 {
 	struct timespec	ts;
@@ -38,6 +63,19 @@ void	wait_dongle(t_coder *coder, t_dongle *dongle)
 	}
 }
 
+/*
+ * Handles a lone coder: takes the single dongle and waits for the end.
+ *
+ * With one coder there is only one dongle, so compiling is impossible;
+ * the coder holds it until the monitor stops the simulation.
+ *
+ * Args:
+ *     coder: The only coder.
+ *     dongle: The only dongle.
+ *
+ * Returns:
+ *     1, always: the coder never gets two dongles.
+ */
 int	solo_dongle(t_coder *coder, t_dongle *dongle)
 {
 	pthread_mutex_lock(&dongle->mtx);
