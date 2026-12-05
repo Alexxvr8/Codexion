@@ -21,6 +21,7 @@ SRCS		= main.c		\
 			  heap_utils.c	\
 			  dongle.c		\
 			  scheduler.c	\
+			  acquire.c		\
 			  coder.c		\
 			  monitor.c		\
 			  cleanup.c

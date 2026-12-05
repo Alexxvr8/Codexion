@@ -6,7 +6,7 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/16 11:14:50 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/05 03:00:13 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/05 04:07:15 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -223,8 +223,13 @@ int		start_threads(t_sim *sim);
 void	join_threads(t_sim *sim);
 
 /* dongle.c */
-int		take_dongles(t_coder *coder);
+int		can_take(t_coder *coder, t_dongle *dongle);
+void	wait_dongle(t_coder *coder, t_dongle *dongle);
+int		solo_dongle(t_coder *coder, t_dongle *dongle);
 void	release_dongles(t_coder *coder);
+
+/* acquire.c */
+int		take_dongles(t_coder *coder);
 
 /* scheduler.c */
 t_entry	make_request(t_coder *coder);
