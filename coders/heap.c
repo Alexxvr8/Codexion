@@ -6,7 +6,7 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/20 11:22:36 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/05 02:57:41 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/05 04:44:37 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -60,6 +60,17 @@ void	heap_free(t_heap *heap)
 	heap->size = 0;
 }
 
+/*
+ * Inserts a request and restores the heap order.
+ *
+ * Args:
+ *     heap: Queue to insert into.
+ *     entry: Request to insert, copied by value.
+ *
+ * Returns:
+ *     0 on success, -1 if the queue is full. With QUEUE_CAP set to the two
+ *     neighbours of a dongle, a full queue cannot happen in practice.
+ */
 int	heap_push(t_heap *heap, t_entry entry)
 {
 	if (heap->size == heap->cap)
@@ -70,6 +81,18 @@ int	heap_push(t_heap *heap, t_entry entry)
 	return (0);
 }
 
+/*
+ * Removes the highest-priority request (the root).
+ *
+ * The last entry is moved to the root and sifted down.
+ *
+ * Args:
+ *     heap: Queue to pop from.
+ *     out: Where to copy the removed entry, or NULL to discard it.
+ *
+ * Returns:
+ *     0 on success, -1 if the queue is empty.
+ */
 int	heap_pop(t_heap *heap, t_entry *out)
 {
 	if (heap->size == 0)
@@ -82,6 +105,19 @@ int	heap_pop(t_heap *heap, t_entry *out)
 	return (0);
 }
 
+/*
+ * Removes the request of a given coder, wherever it is in the queue.
+ *
+ * The last entry fills the hole and is sifted both up and down, since it
+ * may be more or less urgent than its new neighbours.
+ *
+ * Args:
+ *     heap: Queue to remove from.
+ *     id: Coder whose request must leave the queue.
+ *
+ * Returns:
+ *     0 on success, -1 if no request from that coder is queued.
+ */
 int	heap_remove(t_heap *heap, int id)
 {
 	int	i;
