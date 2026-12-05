@@ -6,7 +6,7 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 01:17:19 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/04 03:38:38 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/05 04:32:59 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -72,6 +72,8 @@ void	*coder_routine(void *arg)
 	t_coder	*coder;
 
 	coder = (t_coder *)arg;
+	if (coder->id % 2 == 0)
+		precise_sleep(coder->sim, coder->sim->p.t_compile / 2);
 	while (!sim_stopped(coder->sim))
 	{
 		if (do_compile(coder) == 1)
