@@ -6,7 +6,7 @@
 /*   By: alvicent <alvicent@student.42madrid.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/18 10:20:39 by alvicent          #+#    #+#             */
-/*   Updated: 2026/12/04 04:16:04 by alvicent         ###   ########.fr       */
+/*   Updated: 2026/12/08 00:38:25 by alvicent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,6 +29,8 @@ int	main(int argc, char **argv)
 
 	if (parse_args(argc, argv, &p))
 		return (1);
+	if (p.n_compiles == 0)
+		return (0);
 	if (init_sim(&sim, &p))
 		return (1);
 	if (start_threads(&sim))
